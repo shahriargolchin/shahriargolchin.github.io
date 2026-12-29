@@ -8,6 +8,19 @@
     <meta name="author" content="Shahriar Golchin">
     <meta name="theme-color" content="#ffffff">
 
+    <!-- Light/dark theme: follow the visitor's system setting unless they picked
+         one with the toggle. Runs before first paint to avoid a flash. -->
+    <script>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        var dark = saved === "dark" ||
+          (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#16181c" : "#ffffff";
+      })();
+    </script>
+
     <link rel="apple-touch-icon" sizes="180x180" href="images/Shahriar_Golchin_Headshot.jpeg">
     <link rel="icon" type="image/png" sizes="32x32" href="images/Shahriar_Golchin_Headshot.jpeg">
     <link rel="icon" type="image/png" sizes="16x16" href="images/Shahriar_Golchin_Headshot.jpeg">
@@ -21,8 +34,92 @@
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap');
 
+      /* Theme colors */
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --accent: #AB0520;
+        --nav: #666;
+        --text-soft: #555;
+        --card-bg: #fff;
+        --card-border: #e3e3e3;
+        --card-placeholder: #f6f6f6;
+        --card-muted: #999;
+      }
+
+      /* Screen only, so printing from dark mode still gives dark text on white */
+      @media screen {
+        :root[data-theme="dark"] {
+          color-scheme: dark;
+          --bg: #16181c;
+          --accent: #ff8a96;
+          --nav: #a4a8af;
+          --text-soft: #b4b8bf;
+          --card-bg: #22252b;
+          --card-border: #3a3e46;
+          --card-placeholder: #2b2f36;
+          --card-muted: #a4a8af;
+        }
+
+        /* !important is needed: assets/style-3.js sets these colors inline */
+        [data-theme="dark"] body,
+        [data-theme="dark"] .menulink {
+          color: #b4b8bf !important;
+        }
+
+        [data-theme="dark"] .name,
+        [data-theme="dark"] .thisauthor,
+        [data-theme="dark"] .menulink i {
+          color: #f1f2f4 !important;
+        }
+
+        [data-theme="dark"] .paper {
+          border-left-color: #3a3e46;
+        }
+      }
+
+      /* Light/dark toggle button */
+      .theme-toggle {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 900;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid var(--card-border);
+        border-radius: 50%;
+        background: var(--card-bg);
+        color: var(--nav);
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .theme-toggle:hover {
+        color: var(--accent);
+      }
+
+      .theme-toggle:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      /* Keep it in view while scrolling where the margin is wide enough */
+      @media (min-width: 1300px) {
+        .theme-toggle {
+          position: fixed;
+        }
+      }
+
+      @media print {
+        .theme-toggle {
+          display: none;
+        }
+      }
+
       html, body {
-        background-color: white !important;
+        background-color: var(--bg) !important;
         font-family: 'Figtree', sans-serif;
       }
 
@@ -36,21 +133,21 @@
       a[href]:not(.menulink),
       .in-text,
       .tag {
-        color: #AB0520 !important;
+        color: var(--accent) !important;
         text-decoration: none !important;
       }
 
       /* Section titles and paper titles */
       .header,
       .papertitle {
-        color: #AB0520 !important;
+        color: var(--accent) !important;
       }
 
       /* Hover states for links */
       a[href]:not(.menulink):hover,
       .in-text:hover,
       .tag:hover {
-        color: #AB0520 !important;
+        color: var(--accent) !important;
         text-decoration: underline !important;
       }
 
@@ -138,7 +235,7 @@
 
       .sidebar-nav a.navlink {
         display: block;
-        color: #666 !important;
+        color: var(--nav) !important;
         text-decoration: none !important;
         padding: 3px 0;
         font-size: 0.95em;
@@ -147,7 +244,7 @@
 
       .sidebar-nav a.navlink:hover,
       .sidebar-nav a.navlink.active {
-        color: #AB0520 !important;
+        color: var(--accent) !important;
       }
 
       .sidebar-nav a.navlink.active {
@@ -177,7 +274,7 @@
         opacity: 0;
         margin-top: 0;
         font-size: 0.92em;
-        color: #555;
+        color: var(--text-soft);
         transition: max-height 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease;
       }
 
@@ -191,8 +288,8 @@
       #link-preview {
         position: fixed;
         width: 260px;
-        background: #fff;
-        border: 1px solid #e3e3e3;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
         border-radius: 8px;
         box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
         overflow: hidden;
@@ -212,7 +309,7 @@
         position: relative;
         width: 100%;
         height: 150px;
-        background: #f6f6f6;
+        background: var(--card-placeholder);
       }
 
       #link-preview .preview-shot {
@@ -238,7 +335,7 @@
         align-items: center;
         justify-content: center;
         font-size: 0.85em;
-        color: #999;
+        color: var(--card-muted);
       }
 
       #link-preview .preview-imgwrap.loaded .preview-loading {
@@ -251,7 +348,7 @@
         gap: 6px;
         padding: 8px 10px;
         font-size: 0.85em;
-        color: #555;
+        color: var(--text-soft);
       }
 
       #link-preview .preview-favicon {
@@ -265,6 +362,7 @@
   </head>
   <body>
     <!-- <h1>Hello, world!</h1> -->
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
     <div class="container pt-5 pb-5 allstuffp">
         <div class="row pt-5 allstuff">
             <div class="col-md-4 pt-5">
@@ -465,5 +563,49 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
     <script src="assets/style-3.js"></script>
     <script src="assets/interactive.js"></script>
+    <script>
+      // Light/dark toggle. Choosing the theme that matches the system setting
+      // clears the saved choice, so the page goes back to following the system.
+      (function () {
+        var root = document.documentElement;
+        var button = document.getElementById("theme-toggle");
+        var icon = button.querySelector("i");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        var system = window.matchMedia("(prefers-color-scheme: dark)");
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        if (saved !== "light" && saved !== "dark") saved = null;
+
+        function systemTheme() {
+          return system.matches ? "dark" : "light";
+        }
+
+        function apply() {
+          var theme = saved || systemTheme();
+          var label = "Switch to " + (theme === "dark" ? "light" : "dark") + " mode";
+          root.setAttribute("data-theme", theme);
+          meta.content = theme === "dark" ? "#16181c" : "#ffffff";
+          icon.className = "fa-solid " + (theme === "dark" ? "fa-sun" : "fa-moon");
+          button.setAttribute("aria-label", label);
+          button.title = label;
+        }
+
+        button.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          saved = next === systemTheme() ? null : next;
+          try {
+            if (saved) localStorage.setItem("theme", saved);
+            else localStorage.removeItem("theme");
+          } catch (e) {}
+          apply();
+        });
+
+        // Update live if the system setting changes while the page is open
+        if (system.addEventListener) system.addEventListener("change", apply);
+        else system.addListener(apply);
+
+        apply();
+      })();
+    </script>
 </body>
 </html>
